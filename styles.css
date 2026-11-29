@@ -157,59 +157,79 @@ main { flex: 1; }
 .button-large { min-height: 3.25rem; padding-inline: 1.2rem; }
 .back-button, .tip-close { min-width: 2.75rem; padding: 0; font-size: 1.25rem; }
 
+.home-screen { padding-block: clamp(1.5rem, 6vw, 5rem); }
 .hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-  gap: clamp(2rem, 5vw, 4rem);
-  align-items: center;
-  min-height: min(35rem, 72svh);
-}
-.hero-copy h1 {
-  margin: .8rem 0 1.15rem;
-  font-size: clamp(2.85rem, 5.7vw, 5.4rem);
-  font-weight: 800;
-  letter-spacing: -.055em;
-  line-height: 1.12;
-}
-.hero-copy h1 span { color: var(--accent); }
-.hero-description { max-width: 28rem; font-size: clamp(1rem, 1.6vw, 1.2rem); color: var(--muted); }
-.hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-block: 1.65rem .875rem; }
-.hero-note { color: var(--muted); font-size: .875rem; }
-.hero-note span { color: var(--info); }
-.play-icon { font-size: .75em; }
-
-.hero-art {
-  min-width: 0;
-  margin: 0;
-  overflow: hidden;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  min-height: clamp(26rem, 39vw, 34rem);
   border: 1px solid var(--line);
-  border-radius: 1.35rem;
+  border-radius: 1.4rem;
   background: var(--surface);
   box-shadow: var(--shadow);
 }
-.hero-image {
-  display: block;
-  width: 100%;
-  height: auto;
+.hero-copy {
+  align-self: center;
+  min-width: 0;
+  padding: clamp(1.75rem, 4vw, 3.75rem);
+}
+.hero-copy h1 {
+  margin: .6rem 0 1rem;
+  font-size: clamp(2.5rem, 5vw, 4.65rem);
+  font-weight: 800;
+  letter-spacing: -.045em;
+  line-height: 1.12;
+}
+.hero-copy h1 span { display: block; }
+.hero-copy h1 .hero-accent { color: var(--accent); }
+.hero-description { max-width: 31ch; color: var(--muted); font-size: clamp(1rem, 1.5vw, 1.13rem); }
+.hero-actions { display: flex; flex-wrap: wrap; gap: .625rem; margin-top: 1.45rem; }
+.hero-actions .button { min-width: 0; }
+.play-icon { font-size: .75em; }
+
+.hero-art {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 0 calc(1.4rem - 1px) calc(1.4rem - 1px) 0;
   background: #101820;
 }
-.hero-art-caption {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: .5rem .75rem;
-  padding: .7rem clamp(.85rem, 3vw, 1.3rem);
-  border-top: 1px solid var(--line);
-  color: var(--text);
-  font-size: .875rem;
-  font-weight: 700;
+.hero-image {
+  position: absolute;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
 }
-.hero-art-status {
-  padding: .18rem .55rem;
-  border-radius: .4rem;
-  background: var(--warn-soft);
-  color: var(--warn);
+
+@media (max-width: 54rem) {
+  .hero-grid { grid-template-columns: minmax(0, 1fr); min-height: 0; max-width: 38rem; margin-inline: auto; }
+  .hero-copy { padding: clamp(1rem, 5vw, 2.5rem); }
+  .hero-copy h1 { font-size: clamp(2rem, 7.5vw, 3.75rem); }
+  .hero-art {
+    border-top: 1px solid var(--line);
+    border-radius: 0 0 calc(1.4rem - 1px) calc(1.4rem - 1px);
+  }
+  .hero-image { position: static; height: auto; }
+}
+@media (max-width: 36rem) {
+  .app-shell:has(#home:not([hidden])) .topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: "brand settings login" "guest settings login";
+    gap: 0 .5rem;
+    align-content: center;
+    justify-content: stretch;
+  }
+  .app-shell:has(#home:not([hidden])) .brand { grid-area: brand; gap: .45rem; line-height: 1.2; }
+  .app-shell:has(#home:not([hidden])) .brand-mark { width: 2rem; }
+  .app-shell:has(#home:not([hidden])) .topbar-right { display: contents; }
+  .app-shell:has(#home:not([hidden])) .guest-pill { grid-area: guest; padding-inline-start: 2.45rem; }
+  .app-shell:has(#home:not([hidden])) [data-action="open-settings"] { grid-area: settings; }
+  .app-shell:has(#home:not([hidden])) .topbar [data-toast] { grid-area: login; }
+  .app-shell:has(#home:not([hidden])) .text-link { min-width: 2.75rem; padding-inline: .25rem; }
+  .hero-actions .button { flex: 1 1 7rem; min-height: 3rem; padding-inline: .5rem; }
 }
 
 
@@ -385,8 +405,6 @@ select {
   .mode-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 48rem) {
-  .hero-grid { grid-template-columns: minmax(0, 1fr); min-height: auto; }
-  .hero-art { width: min(100%, 34rem); }
   .chapter-time { display: none; }
   .placeholder-row { grid-template-columns: 2ch auto minmax(0, 1fr) auto; }
 }
