@@ -18,14 +18,68 @@ function cnnForward() {
   return {feature,pooled,prob:exps.map(v=>v/total)}; // Softmax
 }
 function drawEngine() {
-  if(!engineRoot) return;
-  const {feature,pooled,prob}=cnnForward();
-  const cells=kernel.flatMap((row,y)=>row.map((v,x)=>`<button class="kernel-cell" data-kernel="${y},${x}" aria-label="卷積核 ${y+1},${x+1}">${v}</button>`)).join('');
-  engineRoot.innerHTML=`<div class="lesson-panel"><div class="task-workspace"><div class="network-visual"><h3>輸入圖片 · 橫線</h3><div class="pixel-grid">${testImage.flat().map(v=>`<i style="opacity:${v?.95:.14}"></i>`).join('')}</div><p>點卷積核格子循環調整 −1、0、1</p><div class="kernel-grid">${cells}</div><h3>第 1 層特徵圖（ReLU）</h3><div class="feature-grid">${feature.map(v=>`<i style="opacity:${Math.min(.15+v*.16,.95)}">${v}</i>`).join('')}</div><h3>池化輸出</h3><div class="feature-grid small-grid">${pooled.map(v=>`<i>${v}</i>`).join('')}</div></div><div class="weight-panel"><h3>分類機率</h3><p>橫線 ${Math.round(prob[0]*100)}% · 直線 ${Math.round(prob[1]*100)}%</p><button class="button button-secondary" data-engine-hint>取得提示（3 次）</button><p id="engine-feedback" role="status">${prob[0]>=.7?'AI 已準備好提交。':'特徵反應不足，試著調整卷積核。'}</p><button class="button button-primary" data-engine-submit>提交辨認</button></div></div></div>`;
-  engineRoot.querySelectorAll('[data-kernel]').forEach(b=>b.onclick=()=>{const [y,x]=b.dataset.kernel.split(',').map(Number);kernel[y][x]=[-1,0,1][([-1,0,1].indexOf(kernel[y][x])+1)%3];drawEngine();});
-  engineRoot.querySelector('[data-engine-hint]').onclick=()=>{engineRoot.querySelector('#engine-feedback').textContent='觀察特徵圖的亮度分布，想想橫向模式如何被卷積核回應。';};
-  engineRoot.querySelector('[data-engine-submit]').onclick=()=>{engineRoot.querySelector('#engine-feedback').textContent=prob[0]>=.7?'修復成功！CNN 正確辨認橫線。':'辨認尚未成功。可調整模型後重試；錯誤不扣分。';};
+  if (!engineRoot) return;
+  const { feature, pooled, prob } = cnnForward();
+  const currentCell = document.activeElement.dataset.kernel;
+  const cells = kernel.flatMap((row, y) => row.map((value, x) => {
+    const label = `第 ${y + 1} 列第 ${x + 1} 欄，權重 ${value}`;
+    return `<button type="button" class="kernel-cell ${value ? 'kernel-on' : ''}" data-kernel="${y},${x}" aria-label="${label}">${value > 0 ? '+1' : value}</button>`;
+  })).join('');
+  const pixels = testImage.flat().map((value) => `<i class="${value ? 'pixel-lit' : ''}"></i>`).join('');
+  const renderValues = (values) => values.map((value) => {
+    const strength = Math.min(value * 9, 38);
+    return `<i style="--strength:${strength}%">${value}</i>`;
+  }).join('');
+  const probabilities = ['橫線', '直線'].map((name, index) => {
+    const percent = Math.round(prob[index] * 100);
+    return `<div class="probability"><b>${name}</b><span>${percent}%</span><meter min="0" max="100" value="${percent}" aria-label="${name}機率">${percent}%</meter></div>`;
+  }).join('');
+
+  engineRoot.innerHTML = `<div class="lesson-panel engine-panel">
+    <div class="engine-grid">
+      <section class="network-visual">
+        <h2>輸入圖片</h2>
+        <div class="pixel-grid" role="img" aria-label="五乘五像素圖，第三列為橫線">${pixels}</div>
+        <h2>調整卷積核</h2>
+        <p>點選格子，在 −1、0、1 之間切換。</p>
+        <div class="kernel-grid">${cells}</div>
+      </section>
+      <section class="network-visual">
+        <h2>特徵圖</h2>
+        <div class="feature-grid">${renderValues(feature)}</div>
+        <h2>池化輸出</h2>
+        <div class="feature-grid small-grid">${renderValues(pooled)}</div>
+      </section>
+      <section class="weight-panel">
+        <h2>分類機率</h2>
+        ${probabilities}
+        <p id="engine-feedback" class="task-status" role="status">${prob[0] >= .7 ? 'AI 已準備好提交。' : '特徵反應不足，試著調整卷積核。'}</p>
+        <div class="engine-actions">
+          <button class="button button-secondary" type="button" data-engine-hint>取得提示</button>
+          <button class="button button-primary" type="button" data-engine-submit>提交辨認</button>
+        </div>
+      </section>
+    </div>
+  </div>`;
+
+  engineRoot.querySelectorAll('[data-kernel]').forEach((cell) => {
+    cell.onclick = () => {
+      const [y, x] = cell.dataset.kernel.split(',').map(Number);
+      kernel[y][x] = kernel[y][x] === 1 ? -1 : kernel[y][x] + 1;
+      drawEngine();
+    };
+    if (cell.dataset.kernel === currentCell) cell.focus({ preventScroll: true });
+  });
+
+  const feedback = engineRoot.querySelector('#engine-feedback');
+  engineRoot.querySelector('[data-engine-hint]').onclick = () => {
+    feedback.textContent = '觀察特徵圖的亮度分布，想想橫向模式如何被卷積核回應。';
+  };
+  engineRoot.querySelector('[data-engine-submit]').onclick = () => {
+    feedback.textContent = prob[0] >= .7 ? '修復成功！CNN 正確辨認橫線。' : '辨認尚未成功。可調整模型後重試；錯誤不扣分。';
+  };
 }
+
 document.addEventListener('click',e=>{
   if(e.target.closest('#level-list .level-card')) { kernel=[[0,0,0],[0,0,0],[0,0,0]]; showScreen('game-level'); drawEngine(); }
   if(e.target.closest('[data-action="leave-level"]')) showScreen('level-list');
